@@ -112,12 +112,12 @@ $('draw-winners').addEventListener('click', async () => {
     $('raffle-status').textContent = `Error: ${err.message}`;
     $('draw-winners').disabled = false;
 
-  } finally {
+    } finally {
     busy(false);
-
-    // Volver a habilitar crear nueva tómbola
-    $('start-raffle').disabled = false;
   }
+
+  // Habilitar crear nueva tómbola al terminar la búsqueda
+  $('start-raffle').disabled = false;
 });
 
 function renderWinners(){ $('winner-list').innerHTML=raffleWinners.map((w,i)=>`<article class="winner-card"><div class="winner-number">${i+1}</div><div><h3>${esc(w.cedula)}</h3><p>Factura ${esc(w.factura)} · C$ ${esc(w.total)} · ${esc(w.fecha)}</p></div></article>`).join(''); }
