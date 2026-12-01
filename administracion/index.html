@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#002147"><title>Administración | Tecno Rivas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="shell">
+    <header class="topbar"><div class="brand-mark">TR</div><div><p class="eyebrow">TECNO RIVAS</p><h1>Panel de administración</h1></div><span class="live-tag">CANASTA ESCOLAR</span></header>
+    <section class="intro"><p class="eyebrow">GESTIÓN DE PARTICIPANTES</p><h2>Control y transparencia<br>en cada sorteo.</h2><p>Consulta facturas registradas y realiza sorteos directamente desde la hoja de participantes.</p></section>
+    <nav class="tabs" aria-label="Secciones"><button class="tab active" data-view="verify">Validar factura</button><button class="tab" data-view="raffle">Tómbola</button></nav>
+    <section id="verify-view" class="panel">
+      <div class="panel-heading"><div><span class="step">01 / VALIDACIÓN</span><h2>Verificar una factura</h2><p>Busca el número de factura en los registros oficiales.</p></div><div class="icon-bubble">⌕</div></div>
+      <form id="verify-form" class="search-row"><label class="sr-only" for="invoice">Número de factura</label><input id="invoice" required placeholder="Escribe el número de factura" autocomplete="off"><button class="primary" type="submit">Consultar factura</button></form>
+      <div id="verify-result" class="result empty">Los datos de la consulta aparecerán aquí.</div>
+    </section>
+    <section id="raffle-view" class="panel" hidden>
+      <div class="panel-heading"><div><span class="step">02 / SORTEO</span><h2>Realizar una tómbola</h2><p>Cada registro válido representa una oportunidad de ganar.</p></div><div class="icon-bubble">✦</div></div>
+      <div class="raffle-config"><label>Nombre del sorteo<input id="raffle-name" maxlength="80" placeholder="Ej. Sorteo Canasta Escolar - diciembre"></label><label>Cantidad de ganadores<input id="winner-count" type="number" min="1" max="100" value="1"></label></div>
+      <div class="raffle-actions"><button id="start-raffle" class="primary" type="button">Crear nueva tómbola</button><button id="draw-winners" class="gold" type="button" disabled>Sortear ganadores</button></div>
+      <p id="raffle-status" class="hint">Crea una tómbola para comenzar. Los ganadores no podrán repetirse dentro de ese mismo sorteo, aunque tengan varias facturas.</p>
+      <div id="winner-list" class="winner-list"></div>
+    </section>
+    <footer>TECNO RIVAS <span>•</span> Panel de control Canasta Escolar</footer>
+  </main>
+  <div id="busy" class="busy" hidden><div class="spinner"></div><span>Procesando de forma segura…</span></div>
+  <script src="admin.js"></script>
+</body></html>
