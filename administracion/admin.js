@@ -120,4 +120,19 @@ $('draw-winners').addEventListener('click', async () => {
   $('start-raffle').disabled = false;
 });
 
-function renderWinners(){ $('winner-list').innerHTML=raffleWinners.map((w,i)=>`<article class="winner-card"><div class="winner-number">${i+1}</div><div><h3>${esc(w.cedula)}</h3><p>Factura ${esc(w.factura)} · C$ ${esc(w.total)} · ${esc(w.fecha)}</p></div></article>`).join(''); }
+function renderWinners() {
+  $('winner-list').innerHTML = raffleWinners.map((w, i) => `
+    <article class="winner-card">
+      <div class="winner-number">${i + 1}</div>
+      <div>
+        <h3>Ganador ${i + 1}</h3>
+        <p><strong>Cédula:</strong> ${esc(w.cedula)}</p>
+        <p><strong>Teléfono:</strong> ${esc(w.telefono || 'No disponible')}</p>
+        <p><strong>Factura:</strong> ${esc(w.factura)}</p>
+        <p><strong>Total:</strong> C$ ${esc(w.total)}</p>
+        <p><strong>Fecha:</strong> ${esc(w.fecha)}</p>
+      </div>
+    </article>
+  `).join('');
+}
+
