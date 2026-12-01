@@ -41,20 +41,83 @@ $('verify-form').addEventListener('submit',async e=>{
   }catch(err){showResult('error',`<strong>Error de consulta</strong><br>${esc(err.message)}`);}finally{busy(false);}
 });
 
-$('start-raffle').addEventListener('click',()=>{
-  const name=$('raffle-name').value.trim();if(!name){$('raffle-name').focus();$('raffle-status').textContent='Escribe el nombre de esta tómbola antes de crearla.';return;}
-  activeRaffle={id:`TR-${Date.now()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`,name};raffleWinners=[];$('winner-list').innerHTML='';$('draw-winners').disabled=false;
-  $('raffle-status').textContent=`Tómbola activa: ${name}. ID: ${activeRaffle.id}. Los ganadores quedarán excluidos de los siguientes turnos de este mismo sorteo.`;
+
+// CREAR NUEVA TÓMBOLA
+$('start-raffle').addEventListener('click', () => {
+  const name = $('raffle-name').value.trim();
+
+  if (!name) {
+    $('raffle-name').focus();
+    $('raffle-status').textContent =
+      'Escribe el nombre de esta tómbola antes de crearla.';
+    return;
+  }
+
+  activeRaffle = {
+    id: `TR-${Date.now()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`,
+    name
+  };
+
+  raffleWinners = [];
+  $('winner-list').innerHTML = '';
+
+  // Deshabilitar crear y habilitar sortear
+  $('start-raffle').disabled = true;
+  $('draw-winners').disabled = false;
+
+  $('raffle-status').textContent =
+    `Tómbola activa: ${name}. Ya puedes sortear los ganadores.`;
 });
-$('draw-winners').addEventListener('click',async()=>{
-  if(!activeRaffle)return;const count=Number($('winner-count').value);
-  if(!Number.isInteger(count)||count<1||count>100){$('raffle-status').textContent='Indica una cantidad de ganadores entre 1 y 100.';return;}
-  busy(true);$('draw-winners').disabled=true;
-  try{const r=await gasRequest({action:'admin_draw_winners',raffleId:activeRaffle.id,raffleName:activeRaffle.name,count});
-    if(!r.ok)throw new Error(r.message||'No se pudo realizar el sorteo.');
-    raffleWinners.push(...(r.winners||[]));renderWinners();
-    $('raffle-status').textContent=r.winners?.length?`Se seleccionaron ${r.winners.length} ganador(es). Participaciones disponibles restantes: ${r.remaining ?? '—'}.`:'No hay más participantes elegibles para esta tómbola.';
-    if(!r.winners?.length||r.remaining===0)$('draw-winners').disabled=true;
-  }catch(err){$('raffle-status').textContent=`Error: ${err.message}`;$('draw-winners').disabled=false;}finally{busy(false);}
+
+// SORTEAR GANADORES
+$('draw-winners').addEventListener('click', async () => {
+  if (!activeRaffle) return;
+
+  const count = Number($('winner-count').value);
+
+  if (!Number.isInteger(count) || count < 1 || count > 100) {
+    $('raffle-status').textContent =
+      'Indica una cantidad de ganadores entre 1 y 100.';
+    return;
+  }
+
+  busy(true);
+  $('draw-winners').disabled = true;
+
+  try {
+    const r = await gasRequest({
+      action: 'admin_draw_winners',
+      raffleId: activeRaffle.id,
+      raffleName: activeRaffle.name,
+      count
+    });
+
+    if (!r.ok) {
+      throw new Error(r.message || 'No se pudo realizar el sorteo.');
+    }
+
+    raffleWinners.push(...(r.winners || []));
+    renderWinners();
+
+    $('raffle-status').textContent = r.winners?.length
+      ? `Se seleccionaron ${r.winners.length} ganador(es). Participaciones disponibles restantes: ${r.remaining ?? '—'}.`
+      : 'No hay más participantes elegibles para esta tómbola.';
+
+    // Si ya no quedan participantes, deshabilitar sortear
+    if (!r.winners?.length || r.remaining === 0) {
+      $('draw-winners').disabled = true;
+    }
+
+  } catch (err) {
+    $('raffle-status').textContent = `Error: ${err.message}`;
+    $('draw-winners').disabled = false;
+
+  } finally {
+    busy(false);
+
+    // Volver a habilitar crear nueva tómbola
+    $('start-raffle').disabled = false;
+  }
 });
+
 function renderWinners(){ $('winner-list').innerHTML=raffleWinners.map((w,i)=>`<article class="winner-card"><div class="winner-number">${i+1}</div><div><h3>${esc(w.cedula)}</h3><p>Factura ${esc(w.factura)} · C$ ${esc(w.total)} · ${esc(w.fecha)}</p></div></article>`).join(''); }
